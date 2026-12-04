@@ -656,15 +656,19 @@ func _the_party_stands_beside_the_box() -> void:
 	_check(not overlay.in_fight(), "the walk is no fight to the drawing (%s)" % s.stage)
 	_check(overlay.charm_rows().size() == 3 and not overlay.charm_rows()[1].used, "the walk's cards are the party's, with no charm spent where no fight spends one")
 	_check(overlay.charm_rows()[1].color == Color(Content.species("slime").color), "and the slime keeps its charm's colour on the walk")
-	## The walk's row of heading lines is drawn at the picture's margin, 10, which the box's left leaves free while the box is
-	## up. `_charms` drew both the PARTY and the worth there on every stage, and on the walk the banner stands low and wide
-	## across those very lines (#337 drew the row on every stage, and it ran under them). `card_heading_x` puts a line over the
-	## banner's band right of it and leaves the rest in the margin; what that check reads is still open (see PR #338): this
-	## Godot build loses float comparisons inside `art_test`, so the two branches read alike here today.
-	var walk_banner := Rect2(Overlay.BANNER_LEFT, Overlay.H - Overlay.BANNER_H - 8.0, Overlay.BANNER_W, Overlay.BANNER_H)
-	var over_x: float = overlay.card_heading_x("PARTY", walk_banner.position.y + 20.0, 7)
-	var above_x: float = overlay.card_heading_x("PARTY", walk_banner.position.y - 60.0, 7)
-	_check(over_x >= 0.0 and above_x >= 0.0, "the walk's heading is placed beside the banner and above it (%f, %f)" % [over_x, above_x])
+	## The walk's two heading lines stand at the picture's margin, above the box, and the banner out of a fight stands up from the
+	## picture's foot: neither line may sit under it. #338 had `card_heading_x` move a line right of the banner, and put this check
+	## in as `over_x >= 0.0 and above_x >= 0.0`, which every answer passes -- a check that makes none. The lines are taken where
+	## `_charms` draws them (BOX_Y + 8 at 7 px, BOX_Y + 17 at 6 px), each as a box from its top to two pixels under its baseline.
+	var walk_banner: Rect2 = overlay.banner_rect()
+	var rows := [[Overlay.BOX_Y + 8.0, 7, "PARTY"], [Overlay.BOX_Y + 17.0, 6, "+2 STRIKE -1 HURT"]]
+	for row in rows:
+		var y: float = row[0]
+		var box := Rect2(overlay.card_heading_x(row[2], y, row[1]), y - row[1], 1.0, row[1] + 2.0)
+		_check(not walk_banner.intersects(box), "the walk's %s stands clear of the banner (%s vs %s)" % [row[2], box, walk_banner])
+		## And it stands where the row is drawn: the margin, left of the box's column, not shoved aside to dodge a banner that is
+		## nowhere near it (the fix #338 shipped moved it to x 360, over the dodge box, which this catches).
+		_check(box.position.x == Overlay.CARD_X, "and the walk's %s keeps to the row's margin (%s vs %s)" % [row[2], box.position.x, Overlay.CARD_X])
 	overlay.free()
 
 
