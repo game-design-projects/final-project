@@ -14,6 +14,7 @@ extends SceneTree
 
 const Clans = preload("res://src/rules/clans.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
+const MiniBot = preload("res://tools/mini_bot.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
 const Trinkets = preload("res://src/rules/trinkets.gd")
 const Fault = preload("res://src/utils/fault.gd")
@@ -30,12 +31,14 @@ const MAX_FRAMES := 200000 # ~53 minutes of game time
 const DEFAULT_SEEDS := [1, 2, 3, 4, 5]
 const PHRASES := ["hello friend", "where are the stairs?", "I will pay 6 gold", "what does the champion do?", "asdf jkl", "you are strong and wise", "haha funny joke", "please stop, I mean no harm"]
 const ARROWS := ["up", "down", "left", "right"]
+const MINI_PRESS_GAP_MS := 90.0 # the fastest a person presses: what the pilot plays a mini-game's own keys at
 ## What it types to an asker or a dragon, by what the request listens for (mind/words.gd `sounds_like`): a hiss long enough,
 ## flat words that repeat and end on a full stop, a question about liking slimes.
 const ERRAND_FRAMES := 3600 # about a minute of game time: a favour's fight is then played as a usual one, so a foe that will not be won its way cannot hold the game
 const SAYS := {"hiss": "hisssssssss", "monotone": "the stone is still and the stone is grey.", "likes_slimes": "do dragons like slimes?", "nice": "you are a lovely slime.", "snake_lie": "snakes are huge and they breathe fire.", "slime_sound": "bloop blorp", "dragon_praise": "a huge golden dragon, mighty and wise.", "expensive_theft": "a diamond crown worth a million gold.", "likes_dungeon": "yes, I love it here.", "heavy_weight": "as heavy as a mountain, nine tons.", "is_dragon": "dragons", "lullaby": "hush little slime, la la la, go to sleep", "boring": "watching paint dry", "falls": "i fall on him", "gold_or_money": "gold", "excuse": "sorry, a dragon ate my purse", "looks_good": "you look beautiful", "says_no": "no, never"}
 
 var _autopilot: Rng
+var _mini_pressed_at := -1e9 # when it last pressed a key of a mini-game's own
 var _stage_counts := {}
 var _event_counts := {}
 var _retries := 0
@@ -219,8 +222,14 @@ func _press_something(flow) -> void:
 			if progress > 0.46 and progress < 0.54:
 				await flow.press("confirm")
 		"dodge":
-			var key := _dodge_key(s, flow.clock)
+			# a mini-game with keys of its own (#320) is played by the one who knows its rule, at a person's fastest
+			var own: bool = s.dodge != null and MiniBot.has(s.dodge.genre)
+			if own and flow.clock - _mini_pressed_at < MINI_PRESS_GAP_MS:
+				return
+			var key: String = MiniBot.key(s.dodge, flow.clock) if own else _dodge_key(s, flow.clock)
 			if key != "":
+				if own:
+					_mini_pressed_at = flow.clock
 				await flow.press(key)
 		"dead":
 			_retries += 1

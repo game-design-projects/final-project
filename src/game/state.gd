@@ -17,6 +17,7 @@ const Keepsakes = preload("res://src/rules/keepsakes.gd")
 const Monster = preload("res://src/rules/monster.gd")
 const SaveCheck = preload("res://src/game/save_check.gd")
 const Skills = preload("res://src/rules/skills.gd")
+const Stakes = preload("res://src/rules/stakes.gd")
 const Survival = preload("res://src/rules/survival.gd")
 const Vision = preload("res://src/rules/vision.gd")
 
@@ -96,7 +97,11 @@ var nerve := 0 # what holding your ground in the dodge box has earned this fight
 var second_wind_used := false # the keepsake second wind has kept you standing once this fight
 var keepsake_due := "" # the name of a champion just put out of the way, until the fight's end offers its keepsakes
 var struggle := 0.0 # how much the player has been hit lately: the dodge eases off (rules/pace.gd)
-var rotate_mini_games := false # every third attack is a mini-game (the flow turns it on; a test may leave it off)
+var rotate_mini_games := false # every other attack is a mini-game (rules/stakes.gd; the flow turns it on, a test may leave it off)
+var mini_skill := 0.0 # how the mini-games have gone lately: what the next ones ask moves with it (Stakes.learn)
+var mini_played: Array = [] # the mini-games this run has played, oldest first: the least played come next (Stakes.pick)
+var mini_asked := "" # the flag mini=<id>: every mini-game turn brings this one (the flow hands it in; never saved)
+var mini_level_asked := 0 # the flag mini-level=N: every mini-game is played at this level; 0 leaves it to Stakes.level
 var social_offer := {} # only the social stage owns this popup
 var social_typing := false
 var social_note := ""
@@ -141,8 +146,9 @@ func charms() -> Dictionary:
 
 ## The attack `m` fights with on its current turn.
 func genre_of(m) -> String:
-	var enc := Content.table("encounter")
-	return Dodge.genre_on_turn(m, enc.boss.genres, enc.mini_games if rotate_mini_games else [])
+	if rotate_mini_games and not practice and Stakes.turn(m): # the practice floor teaches the fight itself first
+		return mini_asked if mini_asked != "" else Stakes.pick(self, m)
+	return Dodge.genre_on_turn(m, Content.table("encounter").boss.genres)
 
 
 ## Whether the views should show this feature.
@@ -263,6 +269,9 @@ func to_dict() -> Dictionary:
 		out.skills = skills.duplicate()
 	if xp > 0: # a run that has learned nothing saves as it always did
 		out.xp = xp
+	if mini_skill != 0.0 or not mini_played.is_empty(): # and one that has played no mini-game
+		out.miniSkill = mini_skill
+		out.miniPlayed = mini_played.duplicate()
 	if not keepsakes.is_empty(): # and so does one with no keepsake taken
 		out.keepsakes = keepsakes.duplicate()
 	if not questers_met.is_empty(): # and one whose run has heard nobody asking
@@ -359,6 +368,11 @@ static func from_dict(d: Dictionary):
 			Items.carry(s, str(id))
 	s.sharpened = maxi(0, SaveCheck.to_int(d.sharpened)) if SaveCheck.is_num(d.get("sharpened")) else 0
 	s.xp = maxi(0, SaveCheck.to_int(d.xp)) if SaveCheck.is_num(d.get("xp")) else 0 # a save from before experience is level 1
+	var skill_range: Dictionary = Stakes.table().level.skill
+	s.mini_skill = clampf(float(d.miniSkill), float(skill_range.least), float(skill_range.most)) if SaveCheck.is_num(d.get("miniSkill")) else 0.0
+	for id in (d.get("miniPlayed", []) if d.get("miniPlayed") is Array else []).slice(-Stakes.PLAYED_MAX):
+		if id is String and Stakes.is_mini(id):
+			s.mini_played.append(id)
 	for id in d.get("skills", []) if d.get("skills") is Array else []:
 		Skills.learn(s.skills, str(id))
 	for id in d.get("keepsakes", []) if d.get("keepsakes") is Array else []:

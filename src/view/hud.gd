@@ -297,7 +297,7 @@ func _header() -> void:
 	var where: String = "THE GENRE HALLS"
 	var elite := false
 	if state.foe != null and state.stage != "explore" and state.stage != "end":
-		var genre: String = state.genre_of(state.foe)
+		var genre: String = state.dodge.genre if state.dodge != null else state.genre_of(state.foe) # the one being played, whatever comes next
 		elite = state.foe.elite
 		where = "%s%s ENCOUNTER" % ["ELITE " if elite else "", Content.table("encounter").genres[genre].name]
 	var y := size.y * 0.5 + 4.0

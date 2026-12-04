@@ -19,11 +19,9 @@ const LANTERN_SPEED := 0.75 # radians per second at intensity 1
 const SHADOW_STEPS := 40
 
 
-## The attack a monster on this turn fights with: a champion cycles through its own list (its floor's kinds'), or `boss_genres`
-## when it has none (a save from before kinds). With `mini_games` every third turn is a mini-game instead.
-static func genre_on_turn(m, boss_genres: Array, mini_games: Array) -> String:
-	if not mini_games.is_empty() and m.turn % 3 == 2:
-		return mini_games[floori(m.turn / 3.0) % mini_games.size()]
+## The attack of its own a monster fights with on this turn: a champion cycles through its own list (its floor's kinds'), or
+## `boss_genres` when it has none (a save from before kinds). Which turns are a mini-game instead is rules/stakes.gd's.
+static func genre_on_turn(m, boss_genres: Array) -> String:
 	var cycle: Array = m.genres if m.boss and not m.genres.is_empty() else boss_genres
 	return cycle[m.turn % cycle.size()] if m.boss else m.genre
 

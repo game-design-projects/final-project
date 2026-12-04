@@ -112,6 +112,68 @@
    "name": "TIDE",
    "plain": "THE TIDE FLOODS ALL BUT AN ISLAND. GET TO THE ISLAND"
   },
+  "beats": {
+   "name": "DRUMS",
+   "plain": "PRESS EACH ARROW AS ITS NOTE CROSSES THE LINE",
+   "keys": "ARROWS BEAT THE DRUMS"
+  },
+  "guard": {
+   "name": "SHIELD",
+   "plain": "TURN TO MEET EACH BOLT. A HOLLOW ONE SWAPS SIDES",
+   "keys": "ARROWS TURN THE SHIELD"
+  },
+  "fuses": {
+   "name": "SNUFF",
+   "plain": "STEP ON A BOMB TO PUT IT OUT, OR IT BLOWS IN A CROSS"
+  },
+  "bite": {
+   "name": "THE LINE",
+   "plain": "WAIT FOR THE FLOAT TO GO UNDER, THEN PULL. NOT BEFORE",
+   "keys": "ANY ARROW PULLS"
+  },
+  "leap": {
+   "name": "LEAP",
+   "plain": "JUMP THE ROLLING STONES. STAY LOW UNDER THE BEAMS",
+   "keys": "LEFT / RIGHT WALK · UP JUMPS"
+  },
+  "echo": {
+   "name": "ECHO",
+   "plain": "WATCH THE LIGHTS, THEN PLAY THEM BACK IN ORDER",
+   "keys": "ARROWS PLAY THE LIGHTS"
+  },
+  "dash": {
+   "name": "RUNAWAY",
+   "plain": "YOU CAN'T STOP. STEER FOR THE STARS AND OFF THE WALLS",
+   "keys": "ARROWS STEER"
+  },
+  "sigils": {
+   "name": "SIGILS",
+   "plain": "PRESS THE ROW IN ORDER BEFORE ITS FUSE BURNS DOWN",
+   "keys": "ARROWS TRACE THE ROW"
+  },
+  "freeze": {
+   "name": "HOT AND COLD",
+   "plain": "STAND STILL IN THE BLUE. KEEP STEPPING IN THE RED"
+  },
+  "statues": {
+   "name": "STATUES",
+   "plain": "CROSS TO THE STAR. WHILE THE EYE IS OPEN, TOUCH NOTHING"
+  },
+  "volley": {
+   "name": "VOLLEY",
+   "plain": "SHOOT THEM DOWN BEFORE THEY LAND",
+   "keys": "LEFT / RIGHT AIM · UP SHOOTS"
+  },
+  "dig": {
+   "name": "DIG",
+   "plain": "THE ROOF IS COMING DOWN. DIG TO THE BOTTOM",
+   "keys": "ARROWS DIG AND STEP"
+  },
+  "sway": {
+   "name": "TIGHTROPE",
+   "plain": "THE WIND PUSHES. LEAN AGAINST IT AND STAY ON",
+   "keys": "LEFT / RIGHT LEAN"
+  },
   "fire": {
    "name": "FIRE",
    "plain": "HE BREATHES FIRE DOWN 3 LANES, AND THE MIDDLE ONE KEEPS BURNING. GET OUT OF THE WAY"
@@ -307,10 +369,5 @@
   "snake": {"gold": 3, "heal": 2},
   "rock": {"gold": 2, "heal": 3},
   "dragon": {"gold": 12, "heal": 8}
- },
- "mini_games": [
-  "gates",
-  "stars",
-  "dance"
- ]
+ }
 }

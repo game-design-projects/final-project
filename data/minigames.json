@@ -1,0 +1,42 @@
+{
+ "every": 2,
+ "lead_ms": {"first": 1300, "again": 750},
+ "level": {
+  "per_floor": 0.5,
+  "skill": {"clean": 0.5, "hit": -0.25, "hits": -0.5, "least": -1.0, "most": 2.0},
+  "hostile": {"angry": 0.5, "furious": 1.0, "enraged": 1.5},
+  "cold": {"wary": 0.0, "shut": 0.5, "cold": 1.0},
+  "mood": {"angry": 0.5, "afraid": -0.5},
+  "easy": -1.0
+ },
+ "prize": {"friendly": 1, "trusted": 1, "devoted": 2},
+ "why": {
+  "roll": "CLEAN HANDS: IT ASKS MORE",
+  "eased": "YOU WERE HIT: IT ASKS LESS",
+  "floor": "B%dF: THE FLOOR ADDS %.1f LEVELS",
+  "hostile": "%s IS %s",
+  "cold": "THE HALLS HAVE GONE COLD",
+  "angry": "IT IS ANGRY",
+  "afraid": "IT IS AFRAID",
+  "easy": "EASY DODGE",
+  "prize": "%s LIKES YOU: PRIZES HEAL %d"
+ },
+ "games": [
+  {"id": "gates", "from": 1, "tone": "test", "kind": "dodge"},
+  {"id": "stars", "from": 1, "tone": "play", "kind": "catch"},
+  {"id": "dance", "from": 1, "tone": "play", "kind": "rhythm"},
+  {"id": "beats", "from": 1, "tone": "play", "kind": "rhythm"},
+  {"id": "guard", "from": 1, "tone": "test", "kind": "block"},
+  {"id": "fuses", "from": 1, "tone": "test", "kind": "chase"},
+  {"id": "bite", "from": 1, "tone": "play", "kind": "reflex"},
+  {"id": "leap", "from": 2, "tone": "test", "kind": "jump"},
+  {"id": "echo", "from": 2, "tone": "play", "kind": "memory"},
+  {"id": "dash", "from": 2, "tone": "play", "kind": "steer"},
+  {"id": "sigils", "from": 2, "tone": "play", "kind": "command"},
+  {"id": "freeze", "from": 3, "tone": "test", "kind": "nerve"},
+  {"id": "statues", "from": 3, "tone": "test", "kind": "nerve"},
+  {"id": "volley", "from": 3, "tone": "test", "kind": "shoot"},
+  {"id": "dig", "from": 4, "tone": "test", "kind": "dig"},
+  {"id": "sway", "from": 4, "tone": "test", "kind": "balance"}
+ ]
+}
