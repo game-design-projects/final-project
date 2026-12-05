@@ -18,6 +18,7 @@ const FloorGen = preload("res://src/rules/floor_gen.gd")
 const FloorMap = preload("res://src/rules/floor_map.gd")
 const Flags = preload("res://src/utils/flags.gd")
 const Floors = preload("res://src/rules/floors.gd")
+const Stakes = preload("res://src/rules/stakes.gd")
 const Items = preload("res://src/rules/items.gd")
 const Legacy = preload("res://src/rules/legacy.gd")
 const Trinkets = preload("res://src/rules/trinkets.gd")
@@ -363,6 +364,12 @@ func close_run(cleared: bool) -> int:
 ## What the views read from the state rather than ask the flags.
 func _apply_features() -> void:
 	state.rotate_mini_games = true
+	var asked := Flags.value("mini")
+	if asked != "" and not Stakes.is_mini(asked):
+		push_warning("flow: mini=%s is not a mini-game (one of %s)" % [asked, ", ".join(Stakes.ids())])
+		asked = ""
+	state.mini_asked = asked
+	state.mini_level_asked = clampi(int(Flags.value("mini-level")), 0, Stakes.LEVELS) if Flags.value("mini-level") != "" else 0
 	state.floors_of = Floors.run_floors()
 	for name in VIEW_FEATURES:
 		state.views[name] = feature(name)

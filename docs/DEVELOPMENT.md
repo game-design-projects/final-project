@@ -37,6 +37,7 @@ Every script at the top of `tools/` is named in this doc, one line each, and bot
 | `foe_info_test` | In real encounters, the foe info explains the B#F floor level, existing HP/attack-pace scaling and the existing elite bonuses; no new monster progression rule (#318) |
 | `meta_test` | Achievements, Legacy, hunger, camp, butchering, a save without any of them, and every script's `.uid` beside it and in the commit |
 | `art_test` | The atlases, how a figure moves, warmth, moods, what hangs on the walls, Wick from her first hop to a saved game |
+| `minigames_test` | The mini-games (#320): which one a turn brings and at what level (the floor, how the last ones went, what was done to the clan, EASY DODGE), the card, the save, and every game played whole by `mini_bot` (someone who knows its rule), by the same hands 170 ms late and by nobody: it lasts 2.5 to 9.5 s, is hardly a hit at level 1 and playable at level 5, is never played well by doing nothing nor costs more than 4 hits (in a champion's longer, faster fight too), is the same game twice on one seed, and asks more at level 5 and less at an easy pace. It prints a line a game and level (`only=<id,...>`, `seeds=N`) |
 | `features_test` | Each feature with its flag on and off (it switches them itself), and the champion holding the stairs over 1,000 seeds (the issue #26 measurement) |
 | `reveal_lifecycle_test` | Fresh and loaded floor reveal state, visibility and combat deferral, broken walls, stairwell timing, setting changes and seeded routes |
 
@@ -51,7 +52,7 @@ Tests can't judge how it looks. These draw the real thing and print numbers, wit
 | `hold_check` | Each arrow held in the real game scene: cells, turns, bumps, whether the camera turned back, the slowest frame |
 | `reveal_shots` | Deterministic step/turn panel frames through bloom/CRT, plus lifecycle assertions (`out=<dir>`); `fold-only` captures a folded wall closed, opening, open, and with reveal disabled |
 | `reveal_variants` | Matched corridor and room frames across three reveal styles, warm/cold/calm lighting, settled image equality and generated starting views (`out=<dir>`) |
-| `screenshots`, `camera_shots`, `map_shots`, `nerve_shots`, `event_shots`, `trophy_shots`, `room_shots`, `clan_shots`, `story_shots`, `party_cards_shots`, `trinket_shots` | Pictures to look at (`nofocus` keeps the window from taking the keyboard); `clan_shots` also captures a pad transition at start, under the veil, and at the far end (`pad-only` stops after those frames); `party_cards_shots` is the fight screen's party beside the box, full and empty; `trinket_shots` is the soul on fire with all 4 trinkets, or with `only=ending` the true ending step by step |
+| `screenshots`, `camera_shots`, `map_shots`, `nerve_shots`, `event_shots`, `trophy_shots`, `room_shots`, `clan_shots`, `story_shots`, `party_cards_shots`, `mini_shots`, `trinket_shots` | Pictures to look at (`nofocus` keeps the window from taking the keyboard); `clan_shots` also captures a pad transition at start, under the veil, and at the far end (`pad-only` stops after those frames); `party_cards_shots` is the fight screen's party beside the box, full and empty; `trinket_shots` is the soul on fire with all 4 trinkets, or with `only=ending` the true ending step by step |
 | `sim_recruit` | How long winning each monster over takes against killing it |
 | `sim_chart` | How much of a floor is seen when the stairs first show, and the steps instinct saves on the way to them, per biome and depth (`seeds=N`); for tuning `chart` in `data/floors.json` |
 | `sim_strike` | What the fight bar's two commands are worth to the same hand, per species: the damage of each when both are stopped the same ms from the middle (so the faster line isn't read against its own narrower mark), and what a swing is worth to a steady, an ordinary and a shaky hand, misses counted (`boss=1`, `charms=rock|dragon`, `swings=N`); for tuning `combat.gd`'s `HEAVY_*` and the species' `heavy` numbers (#163) |
@@ -79,7 +80,13 @@ During a run, J opens the journal. It retains found records and wall writings, c
 
 Flags change one run. From source they go after `--`; the list with descriptions is `KNOWN` in `src/utils/flags.gd`.
 
-`debug` · `mock` · `nojev` · `jev=<url>` · `seed=N` · `floor=N` · `meet=<species or kind>` · `social-demo` · `notips` · `nofx` · `pad` · `nosound` · `nosfx` · `nomusic` · `nosave` · `out=<dir>` · `nofocus` · `pad-only` · `fold-only`
+`debug` · `mock` · `nojev` · `jev=<url>` · `seed=N` · `floor=N` · `meet=<species or kind>` · `mini=<id>` · `mini-level=N` · `social-demo` · `notips` · `nofx` · `pad` · `pad-only` · `fold-only` · `nosound` · `nosfx` · `nomusic` · `nosave` · `out=<dir>` · `nofocus`
+
+### A mini-game
+
+To try one: `godot --path . -- meet=slime mini=beats mini-level=3` (on the web build `?meet=slime&mini=beats&mini-level=3`) starts in a fight whose every second attack is that game at that level. The ids are in `data/minigames.json`.
+
+To add one: a line in `data/minigames.json` (`id`, the floor it comes `from`, its `tone`: "play" for one a friendly monster brings, "test" for one with a grudge, and its `kind`), its name, rule and keys in `data/encounter.json` `genres`, and three files: the rules in `src/rules/minigames/<id>.gd` (listed in `DodgeRun.MINI_GAMES`, and in `OWN_RULES` if it is not lit squares), its picture in `src/view/minis/<id>.gd` (listed in `MiniView.VIEWS`) when it needs one, and the hands that know it in `tools/mini_bots/<id>.gd` (listed in `MiniBot.BOTS`), which the tests and the pilot both play it with. What a game may ask of the run is at the top of `src/rules/dodge_run.gd`; what makes one fair is what `minigames_test` checks, and its `table` lines are the numbers to tune by. Read `run.level` for what to ask and `run.speed()` or `run.tempo()` for how fast, so the floor, the player's hands, their deeds and EASY DODGE all reach it.
 
 ### The test room
 

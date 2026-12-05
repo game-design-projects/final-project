@@ -158,6 +158,12 @@ jobs:
         run: |
           set -euo pipefail
           tools/check.sh res://tools/foe_info_test.gd -- nosave nosound
+      # The mini-games (#320): which one a turn brings and what it asks, and every game played whole by someone who knows its
+      # rule, by late hands and by nobody: fair at level 1, playable at level 5, never won by doing nothing.
+      - name: Check the mini-games
+        run: |
+          set -euo pipefail
+          tools/check.sh res://tools/minigames_test.gd -- nosave nosound
       # Authored evidence is reachable on seeded floors, persists safely, and changes legal ACT and speech outcomes.
       - name: Check the investigation
         run: |

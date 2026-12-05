@@ -68,6 +68,14 @@ These are the open questions, not the fixed ones. A note is most useful when it 
   tester notice a clan's monsters starting friendlier, does a kill start to read as taking a side, and does the praise ever make
   killing feel cheaper than it should?
 - **Kindness and cruelty, coming back round.** #290, #291: a clan's standing now does more than soften mercy — FRIENDLY, its own stop hunting you; TRUSTED, one draws the floor onto your map; DEVOTED, its own take mercy readily until you strike one and its faith breaks — and the colder the halls, the faster and harder they hit, the less mercy and company they give, with the log saying what a turn means. Does a tester notice its own monsters leaving them alone, and can they say why; does the drawn floor read as a gift; and does a cold run read as what their kills did rather than as a spike that came from nowhere?
+- **The mini-games.** #320: every other attack is one of sixteen games, most of them not the dodge box at all (drums, a
+  shield, a float to pull, a rope to stay on), each named on a card for a second before it starts. Which ones does a tester
+  understand from the card alone, and which do they lose their first try at without knowing why? Is a second of card enough,
+  or too long the fifth time? Do the keys (turn, jump, shoot, pull) need saying twice?
+- **A level that follows you.** A mini-game's level rises with clean play and with what was done to the monster's clan, and
+  the card says why ("CLEAN HANDS: IT ASKS MORE", "THE COIL IS FURIOUS"). Does a tester read the reason,
+  and does a harder game after a kill read as the clan's answer? Does a good player stay stretched and a struggling one get
+  room, or does either feel punished? Does "PRIZES HEAL 2" from a friendly clan get noticed?
 - **The first floor.** Does a tester know what they want after one floor, or only where the stairs are?
 - **The vault.** #161: one floor of the run says something of the Hoard's is walled up on it, behind a cracked wall, and the
   vault holds a keepsake. Does a tester go looking for the crack once the log says so, is the vault found without being shown

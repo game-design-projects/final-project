@@ -18,6 +18,8 @@ const KNOWN := {
 	"seed": "seed=N: fixed random seed for the floor and the monsters (0 to 9223372036854775807, as the game prints it)",
 	"floor": "floor=N: start the run on floor N",
 	"meet": "meet=<species or kind>: start in a fight with that monster (a kind from another floor is tried on one of this floor's; with `test-room`, the one standing in the room)",
+	"mini": "mini=<id>: every mini-game turn brings this one (an id from data/minigames.json: beats, guard, dig...), to try it; with `meet=<species>` it is two keys away",
+	"mini-level": "mini-level=N: every mini-game is played at this level, 1 to 5, whatever the floor, the run and its deeds would make it",
 	"nofx": "no post-processing shader",
 	"pacifist": "for tools/autoplay.gd: never strike, only ACT and SPARE",
 	"fight-only": "for tools/autoplay.gd: the fight menu's ACT and SPARE are never taken, only the strike bar (HEAVY when it is on offer) and one FLEE from a monster at a quarter of the health, once per game",

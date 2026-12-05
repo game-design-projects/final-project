@@ -10,6 +10,7 @@ const Combat = preload("res://src/rules/combat.gd")
 const Content = preload("res://src/rules/content.gd")
 const Dodge = preload("res://src/rules/dodge.gd")
 const Keepsakes = preload("res://src/rules/keepsakes.gd")
+const MiniView = preload("res://src/view/mini_view.gd")
 const Feelings = preload("res://src/rules/feelings.gd")
 const Flags = preload("res://src/utils/flags.gd")
 const Fonts = preload("res://src/view/fonts.gd")
@@ -193,6 +194,11 @@ func _follow_soul(dt: float) -> void:
 		_soul_shown = square
 	else:
 		_soul_shown = _soul_shown.lerp(square, 1.0 - exp(-SOUL_GLIDE * dt))
+
+
+## Where a mini-game's prize says what it healed: over the box's top right corner, clear of whatever the game draws in it.
+func prize_at() -> Vector2:
+	return Vector2(BOX_X + Dodge.COLS * BOX_CELL - 24.0, BOX_Y + 2.0)
 
 
 ## The bar of the dodge's time left, whole (it is inside the picture, under the box).
@@ -505,6 +511,8 @@ func foe_card(m) -> Dictionary:
 	var label: String = Content.table("encounter").genres[genre].name
 	if m.boss:
 		label = "TURN %d · %s" % [m.turn + 1, label]
+	if state.dodge != null and float(state.dodge.get("lead", 0.0) if state.dodge is Dictionary else state.dodge.lead) > 0.0:
+		label = "%s · LV %d" % [label, state.dodge.level] # a mini-game's level, as its card said (#320)
 	return {
 		"bar": bar,
 		"gauge": Rect2(bar.position + Vector2(0.0, bar.size.y + 4.0), Vector2(bar.size.x, 3.0)),
@@ -658,11 +666,15 @@ func _dodge_box(accent: Color) -> void:
 		_hazard(h, LANTERN if h.kind == "light" else accent)
 	for start in run.lanterns:
 		_lantern(start)
+	MiniView.draw(self, run, accent) # a mini-game that is not lit squares has a picture of its own (#320)
 	if run.mirror:
 		_text(_title, "MIRRORED: LEFT IS RIGHT", Vector2(0, BOX_NOTICE_Y), 7, Palette.YOU, HORIZONTAL_ALIGNMENT_CENTER, W)
 	var pulse: float = maxf(0.0, 1.0 - (clock_ms - run.pulse) / 180.0) if run.pulse > 0.0 else 0.0
 	draw_rect(box.grow(3), Palette.INK, false, 2.0 + pulse * 3.0)
-	_soul(run)
+	if not run.free:
+		_soul(run)
+	if MiniView.card_up(self, run):
+		MiniView.card(self, run, accent)
 	_charms()
 	_keepsakes()
 	var bar := time_bar()
@@ -675,6 +687,8 @@ func _dodge_box(accent: Color) -> void:
 ## square; goo falls toward where it will land.
 func _hazard(h: Dictionary, col: Color) -> void:
 	var live: bool = clock_ms >= h.hit
+	if h.get("own", false):
+		return # its mini-game draws it (view/minis/)
 	if h.has("shows") and not live and h.hit - clock_ms > h.shows:
 		return # a wall flying in shows only its next column, so it reads as moving
 	if h.has("flash") and not live and clock_ms - h.warn > h.flash:

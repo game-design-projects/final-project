@@ -42,6 +42,7 @@ const LocalMind = preload("res://src/mind/local_mind.gd")
 const SeededMind = preload("res://src/mind/seeded_mind.gd")
 const Rng = preload("res://src/utils/rng.gd")
 const Skills = preload("res://src/rules/skills.gd")
+const Stakes = preload("res://src/rules/stakes.gd")
 const Social = preload("res://src/rules/social.gd")
 const ClanHall = preload("res://src/rules/clan_hall.gd")
 const Envoys = preload("res://src/rules/envoys.gd")
@@ -393,6 +394,7 @@ func _nerve() -> void:
 	var s = flow.state
 	var heard := []
 	flow.happened.connect(func(name, data): if name in ["nerve", "strike"]: heard.append([name, data]))
+	s.rotate_mini_games = false # the rock's own stomps every turn: a mini-game opens on its card, when no key counts yet
 	m.max_hp = 200
 	m.hp = 200
 	_check(s.nerve == 0 and s.viewing("nerve"), "a fight starts with none")
@@ -2365,13 +2367,10 @@ func _dodges() -> void:
 	_check(enc.genres.keys().all(func(g): return enc.genres[g].has("plain")), "every attack has its rule in plain words")
 	var plain: String = enc.genres.chess.plain.to_lower()
 	_check(not plain.contains("rook") and not plain.contains("bishop") and not plain.contains("knight"), "the chess rule needs no chess: %s" % plain)
-	var rotated: Array = enc.mini_games
-	m.turn = 2
-	_check(Dodge.genre_on_turn(m, enc.boss.genres, rotated) in rotated, "every third attack is a mini-game")
 	m.turn = 1
-	_check(Dodge.genre_on_turn(m, enc.boss.genres, rotated) == "chess", "the others are its own")
+	_check(Stakes.turn(m), "every other attack is a mini-game (tools/minigames_test.gd)")
 	m.turn = 2
-	_check(Dodge.genre_on_turn(m, enc.boss.genres, []) == "chess", "without the feature it only ever fights its own way")
+	_check(not Stakes.turn(m) and Dodge.genre_on_turn(m, enc.boss.genres) == "chess", "the others are its own")
 
 	var wall = DodgeRun.start("gates", 1.0, false, 0, 0.0, {}, 1.0)
 	var r := Rng.new(5)

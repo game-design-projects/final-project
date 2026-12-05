@@ -20,7 +20,7 @@ const FIELDS := {
 	"second_wind": [], # the keepsake second wind kept you standing through the hit that would have felled you
 	"keepsake": ["id"], # you took a keepsake a champion left, or out of the Hoard's vault (the feature keepsakes)
 	"level": ["level"], # a fight's experience reached this level (#162)
-	"star": [], # you caught a star in the mini-game
+	"star": ["heal"], # you caught a star in a mini-game, or won its prize: it healed this much (more from a clan that likes you)
 	"heart": [], # you caught a heart a friendly monster dropped in its attack
 	"nerve": ["total", "how"], # your nerve moved to `total`: "close" (a close call), "clean" (a dodge with no hit in it), "lost" (a hit shook one out) or "spent" (a strike or a SPARE used it)
 	"sound": ["name"], # a hazard landed (hit, slash, holy)

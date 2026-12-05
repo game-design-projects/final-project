@@ -169,7 +169,45 @@ Bot hits is how often a slow bot (it sees a warning 0.38 s after it shows and st
 
 A champion's goo is read with `-- boss=1`: over 40 dodges its splash is the same cross on 0.7 s of warning, and the slow bot is hit 2.8 times by it at intensity 1.2 where the rain's 0.82 s let it be hit 1.1, while the bot that reads every warning is hit at neither (#170). The rain a slime fights in is unchanged.
 
-Every third attack is a mini-game instead: **walls** (be at the gap when one arrives), **stars** (catch them to heal, keep off the red) or **dance** (be on the light when the beat lands, to heal).
+### Mini-games
+
+Every other attack is a mini-game instead of the monster's own attack, and most of them are not "lit squares hurt" at all (#320). A card names the game before anything comes: its name, its level as five pips, its rule, its keys, and why the level is what it is. The card stands a little over a second the first time a run meets a game and less after that, and no key counts while it is up. The practice floor has none.
+
+| Game | Kind | From | What you do |
+| --- | --- | --- | --- |
+| WALLS | Dodge | B1F | Walls fly in; be at the gap when one reaches you |
+| STARS | Catch | B1F | Catch the stars, each a prize; keep off the red |
+| DANCE | Rhythm | B1F | Be on the light when the beat lands |
+| DRUMS | Rhythm | B1F | Four lanes, one an arrow: press each as its note crosses the line |
+| SHIELD | Block | B1F | You stand still and turn a shield to meet each bolt; a hollow bolt swaps sides on its way in |
+| SNUFF | Chase | B1F | Step on a lit bomb to put it out; one left burning blows along its row and column |
+| THE LINE | Reflex | B1F | Wait for the float to go under, then pull, and not before |
+| LEAP | Jump | B2F | You have weight: jump the rolling stones, stay low under the beams |
+| ECHO | Memory | B2F | Four lights play a sequence; play it back |
+| RUNAWAY | Steer | B2F | You can't stop: steer for the stars and off the walls |
+| SIGILS | Command | B2F | Press a row of arrows in order before its fuse burns down |
+| HOT AND COLD | Nerve | B3F | Stand still while a blue bar passes over you; keep stepping through a red one |
+| STATUES | Nerve | B3F | Cross to the star, and touch no key while the eye is open |
+| VOLLEY | Shoot | B3F | Shoot them down before they land |
+| DIG | Dig | B4F | The roof is coming down: chip your way to the bottom |
+| TIGHTROPE | Balance | B4F | The wind pushes; lean against it and stay on |
+
+**Which one comes.** The run brings the games it has played least first, so a run meets many of them, and never the same one twice running. Among those it leans to how things stand: a monster that likes you, or whose clan does, brings one to play (DRUMS, ECHO, THE LINE...), and one that is angry, or whose clan is, brings a test (SHIELD, VOLLEY, DIG...). `mini=<id>` picks one to try ([Development](DEVELOPMENT.md#a-mini-game)).
+
+**What it asks: a level, 1 to 5.** A level is faster, and it adds something to read: a second lane, a bolt that swaps sides, harder rock. It is the sum of where you are and what you have done (`data/minigames.json`), and the card says every part of it that moved:
+
+| What | How much |
+| --- | --- |
+| The floor | Half a level a floor: level 1 on B1F, 2 on B3F, 3 on B5F |
+| Your hands | A mini-game played with no hit in it adds half a level to the next ones, up to two levels; one hit takes a quarter off, more take a half, down to one level under. So the games settle where you are hit now and then |
+| The monster's clan | ANGRY with you adds half a level, FURIOUS one, ENRAGED one and a half |
+| The halls | Half a level once they have shut their eyes on you, one when they are cold |
+| The monster | Half a level more from an angry one, half a level less from a frightened one |
+| EASY DODGE | One level less, and the slower pace it gives every dodge |
+
+A mini-game also runs at the dodge's own pace, so a friendly monster, friends at your side and hits taken lately slow it as they slow any attack.
+
+**What it pays.** Something done right (a star caught, a bolt met, a note struck) counts toward a prize, and a prize heals 1. A clan that likes you plays for more: each prize heals 2 from a FRIENDLY or TRUSTED clan and 3 from a DEVOTED one. So kindness is paid in health and cruelty in harder games. A mini-game left unplayed is not a clean dodge: it earns no nerve and teaches your hands nothing.
 
 You start with 20 HP. A hit costs 3, or 4 from the champion. If you die you can try the fight again at full health.
 

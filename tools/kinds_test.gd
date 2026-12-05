@@ -141,11 +141,11 @@ func _champion_cycle() -> void:
 	var seen := []
 	for turn in PER_FLOOR:
 		boss.turn = turn
-		seen.append(Dodge.genre_on_turn(boss, enc.boss.genres, []))
+		seen.append(Dodge.genre_on_turn(boss, enc.boss.genres))
 	_check(seen == Kinds.genres_at(2), "a champion fights each of its floor's attacks in turn (%s)" % ", ".join(seen))
 	boss.genres = []
 	boss.turn = 1
-	_check(Dodge.genre_on_turn(boss, enc.boss.genres, []) == enc.boss.genres[1], "one with no list of its own uses the old four")
+	_check(Dodge.genre_on_turn(boss, enc.boss.genres) == enc.boss.genres[1], "one with no list of its own uses the old four")
 
 
 ## A champion's goo is a slime's splash on less warning: the same squares, falling sooner (#170). The first volley is the same
@@ -187,6 +187,8 @@ func _every_attack() -> void:
 	var genres: Array = DodgeRun.MINI_GAMES.keys()
 	genres.sort()
 	for g in genres:
+		if DodgeRun.OWN_RULES.has(g):
+			continue # a mini-game that is not lit squares: tools/minigames_test.gd reads it by its own rule
 		var worst := {"hazards": 0, "outside": 0, "blind": 0, "trapped": 0, "full": 0, "pinned": 0, "boxed": 0}
 		for intensity in [1.0, 1.6]:
 			for i in 8:

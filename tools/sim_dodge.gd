@@ -38,14 +38,15 @@ const REACT_MS := 300.0 # warning a person needs to see a square light and step 
 const INTENSITIES := [1.0, 1.3, 1.6]
 const PLAN_SLOTS := 8 # how many decisions a plan=timed bot looks ahead, each one `decide` long
 const TRAP_SLOTS := 2 # how many of them make a decision "doomed": no path over these hurts nothing
-const MINI := ["gates", "stars", "dance"] # mini-games, not attacks: measured too, but the stars and pads heal
+const Stakes = preload("res://src/rules/stakes.gd")
 
 
 func _init() -> void:
 	Flags.set_args(OS.get_cmdline_user_args() as PackedStringArray)
 	var seeds := int(Flags.value("seeds")) if Flags.value("seeds") != "" else 40
 	var only: Array = Array(Flags.value("only").split(",", false)) if Flags.value("only") != "" else []
-	var genres: Array = DodgeRun.MINI_GAMES.keys()
+	# a mini-game with a rule of its own is not lit squares: this bot can't play it, and tools/minigames_test.gd prints its table
+	var genres: Array = DodgeRun.MINI_GAMES.keys().filter(func(g): return not DodgeRun.OWN_RULES.has(g))
 	genres.sort()
 	if not only.is_empty():
 		genres = genres.filter(func(g): return only.has(g))
@@ -69,7 +70,7 @@ func _init() -> void:
 				print("%s,%s,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%d,%d" % [g, actual, r.hits, slow, r.clean, r.lit, r.peak, r.doomed, r.blind, r.quiet])
 			else:
 				print("%-10s | %4s | %4.2f | %4.2f | %4.0f%% | %3.0f%% | %3.0f%% | %6d | %5d | %d" % [g, actual, r.hits, slow, r.clean * 100.0, r.lit * 100.0, r.peak * 100.0, r.doomed, r.blind, r.quiet])
-			if r.hazards == 0 and not MINI.has(g):
+			if r.hazards == 0 and not Stakes.is_mini(g): # a mini-game is measured too, but its stars and pads heal
 				print("  %s makes no hazards at all" % g)
 				failed = true
 	quit(1 if failed else 0)
