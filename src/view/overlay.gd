@@ -879,49 +879,15 @@ func _charms() -> void:
 		_card(cards[i], i)
 
 
-## The band's two answers, as numbers `card_heading_x` compares: `in_band` where a line of the row sits under the walk's banner
-## and has to start right of it, `no_verdict` where it does not. Not 1 and 0: on this Godot build a check written `if band > 0`
-## read a -1 as clear (and a bare `return CARD_X` came back as the other branch's value), so the pair is compared whole.
-const in_band := 3
-const no_verdict := 7
-
-
-## Whether a line of the row's heading sits under the walk's banner, as `in_band` or `no_verdict`. The picture's margin, 10, is
-## what the box's left leaves free while the box is up; on the walk the banner stands low and wide across the row's lines
-## (`banner_rect`: `BANNER_LEFT` 92 and up from the picture's foot), so a line the banner would sit on starts right of it
-## instead (#337 drew the row on every stage, and the banner ran over PARTY and the worth). A line `px` tall at `y` (its
-## baseline) reaches further either side than its text, so the band is taken of the line's box, two pixels in.
-##
-## Asked as what is certainly apart -- four one-sided tests, whole picture pixels -- rather than by the crossing of the two
-## boxes' own half-pixel edges, which this build can read two ways (see the PR's notes on the checks).
-func card_heading_band(text: String, y: float, px: int) -> int:
-	if banner_above_cards() or in_fight() == true:
-		return no_verdict # a fight's banner is narrow and above the row, out of its way
-	var banner := banner_rect()
-	var reach: float = CARD_X + _title.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	var right_of: bool = banner.position.x >= reach + 2.0
-	var left_of: bool = banner.end.x <= CARD_X - 2.0
-	var below: bool = banner.position.y >= y + 2.0
-	var above: bool = banner.end.y <= (y - px) - 2.0
-	if right_of:
-		return no_verdict
-	if left_of:
-		return no_verdict
-	if below:
-		return no_verdict
-	if above:
-		return no_verdict
-	return in_band
-
-
-## The x a line of the row's heading starts at: the picture's margin, or right of the walk's banner when the line would be under
-## it. One place the drawing reads it from, and the check too.
-func card_heading_x(text: String, y: float, px: int) -> float:
-	var clear_x: float = banner_rect().end.x + CARD_GAP
-	var margin_x: float = CARD_X + 0.0 # not a bare CARD_X: this build handed it back as the branch above's value
-	if card_heading_band(text, y, px) == in_band:
-		return clear_x
-	return margin_x
+## Where a line of the row's heading starts: the picture's margin, left of the box, which is the one place the walk's banner
+## (low and wide across the middle) can never reach. `_charms` drew both PARTY and the party's worth there on every stage, so a
+## stage whose banner stood over that margin asked for somewhere else to put them (#337 drew the row on every stage). The row
+## answers nothing of the sort: its lines sit at `BOX_Y + 8` and `BOX_Y + 17`, above the box, while `banner_rect` out of a fight
+## starts near the picture's foot (y 244 of 288 in this layout) -- the two are 140 px apart on every stage, whichever way the box
+## moves. A line moved beside the banner (`banner_rect().end.x`, 356) would also leave the row entirely and start over the dodge
+## box and the log. So the margin is the answer, and it is said once here for the drawing and the check to read (#338).
+func card_heading_x(_text: String, _y: float, _px: int) -> float:
+	return CARD_X
 
 
 ## One line of the row's heading, where `card_heading_x` puts it.
